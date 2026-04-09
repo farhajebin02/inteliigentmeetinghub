@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Upload Transcripts — MeetIQ{% endblock %}
+{% block topbar_title %}Upload Transcripts{% endblock %}
+
+{% block content %}
+<div class="upload-page">
+  <div class="upload-hero">
+    <h1 class="upload-title">Upload Meeting Transcripts</h1>
+    <p class="upload-subtitle">Drag & drop your <code>.txt</code> or <code>.vtt</code> transcript files to begin AI-powered analysis</p>
+  </div>
+
+  <!-- Project Name -->
+  <div class="form-group">
+    <label class="form-label" for="projectName">Project / Team Name</label>
+    <input type="text" id="projectName" class="form-input" placeholder="e.g. Product Team Q2, Client Onboarding" value="Default Project"/>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="drop-zone" id="dropZone"
+       ondragover="onDragOver(event)"
+       ondragleave="onDragLeave(event)"
+       ondrop="onDrop(event)"
+       onclick="document.getElementById('fileInput').click()">
+    <div class="drop-zone-content">
+      <div class="drop-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="url(#dg)" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+          <defs>
+            <linearGradient id="dg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#6366f1"/>
+              <stop offset="100%" style="stop-color:#06b6d4"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="drop-text">Drop files here or <span class="drop-link">browse</span></div>
+      <div class="drop-formats">Supported: <strong>.txt</strong> &nbsp;•&nbsp; <strong>.vtt</strong></div>
+    </div>
+    <input type="file" id="fileInput" multiple accept=".txt,.vtt" style="display:none" onchange="handleFiles(this.files)"/>
+  </div>
+
+  <!-- File Queue -->
+  <div id="fileQueue" class="file-queue"></div>
+
+  <!-- Upload Button -->
+  <div id="uploadActions" style="display:none" class="upload-actions">
+    <button class="btn btn-primary btn-lg" id="uploadBtn" onclick="uploadFiles()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload All Files
+    </button>
+    <button class="btn btn-ghost" onclick="clearQueue()">Clear</button>
+  </div>
+
+  <!-- Results -->
+  <div id="uploadResults" class="upload-results"></div>
+
+  <!-- Tips -->
+  <div class="upload-tips">
+    <div class="tip-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tips for best results
+    </div>
+    <ul class="tip-list">
+      <li>VTT files with speaker labels (e.g. <code>Speaker Name: ...</code>) provide richer analysis</li>
+      <li>Include the meeting date in the filename (e.g. <code>2024-03-15_standup.txt</code>) for automatic date detection</li>
+      <li>Longer transcripts produce more accurate action item extraction</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let fileQueue = [];
+
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.add('drag-over');
+}
+function onDragLeave(e) {
+  document.getElementById('dropZone').classList.remove('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+}
+
+function handleFiles(files) {
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['txt','vtt'].includes(ext)) {
+      showToast(`❌ ${file.name} — unsupported format. Only .txt and .vtt allowed.`, 'error', 5000);
+      continue;
+    }
+    if (fileQueue.find(f => f.name === file.name)) continue;
+    fileQueue.push(file);
+  }
+  renderQueue();
+}
+
+function renderQueue() {
+  const container = document.getElementById('fileQueue');
+  const actions = document.getElementById('uploadActions');
+  if (fileQueue.length === 0) {
+    container.innerHTML = '';
+    actions.style.display = 'none';
+    return;
+  }
+  actions.style.display = 'flex';
+  container.innerHTML = fileQueue.map((f, i) => `
+    <div class="file-card" id="fcard-${i}">
+      <div class="file-card-icon ${f.name.endsWith('.vtt') ? 'vtt' : 'txt'}">
+        ${f.name.endsWith('.vtt') ? 'VTT' : 'TXT'}
+      </div>
+      <div class="file-card-info">
+        <div class="file-card-name">${escHtml(f.name)}</div>
+        <div class="file-card-size">${formatBytes(f.size)}</div>
+      </div>
+      <div class="file-card-status" id="fstatus-${i}">
+        <button class="remove-btn" onclick="removeFile(${i})">×</button>
+      </div>
+    </div>`).join('');
+}
+
+function removeFile(i) {
+  fileQueue.splice(i, 1);
+  renderQueue();
+}
+function clearQueue() {
+  fileQueue = [];
+  renderQueue();
+  document.getElementById('uploadResults').innerHTML = '';
+}
+
+async function uploadFiles() {
+  if (!fileQueue.length) return;
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Uploading...`;
+
+  const formData = new FormData();
+  fileQueue.forEach(f => formData.append('files', f));
+  formData.append('project', document.getElementById('projectName').value || 'Default Project');
+
+  // Show uploading state on cards
+  fileQueue.forEach((_, i) => {
+    const s = document.getElementById(`fstatus-${i}`);
+    if (s) s.innerHTML = `<span class="file-status uploading">Uploading...</span>`;
+  });
+
+  try {
+    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    // Update card statuses
+    data.uploaded?.forEach((item, i) => {
+      const s = document.getElementById(`fstatus-${i}`);
+      if (s) s.innerHTML = `<span class="file-status success">✓ Uploaded</span>`;
+    });
+    data.errors?.forEach(err => {
+      showToast(`❌ ${err.filename}: ${err.error}`, 'error', 6000);
+    });
+
+    // Show results
+    if (data.uploaded?.length) {
+      renderUploadResults(data.uploaded);
+      showToast(`✅ ${data.uploaded.length} file(s) uploaded successfully`, 'success');
+    }
+  } catch(e) {
+    showToast('Upload failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload All Files`;
+  }
+}
+
+function renderUploadResults(uploaded) {
+  const container = document.getElementById('uploadResults');
+  const html = `
+    <div class="results-header">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Upload Complete — ${uploaded.length} file(s) processed
+    </div>
+    <div class="results-table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Date Detected</th>
+            <th>Speakers</th>
+            <th>Word Count</th>
+            <th>Project</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${uploaded.map(u => `
+            <tr>
+              <td><span class="filename-cell">${escHtml(u.filename)}</span></td>
+              <td>${u.date}</td>
+              <td>${u.speakers?.join(', ') || '—'}</td>
+              <td>${(u.word_count||0).toLocaleString()}</td>
+              <td>${escHtml(u.project)}</td>
+              <td><a href="/meeting/${u.id}" class="btn btn-sm btn-primary">Analyse →</a></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  container.innerHTML = html;
+  fileQueue = [];
+  renderQueue();
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+</script>
+{% endblock %}

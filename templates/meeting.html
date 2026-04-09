@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+{% block title %}Meeting Detail — MeetIQ{% endblock %}
+{% block topbar_title %}<span id="meetingPageTitle">Meeting Detail</span>{% endblock %}
+{% block topbar_actions %}
+  <button class="btn btn-ghost btn-sm" onclick="location.href='/'">← Back</button>
+  <div class="btn-group" id="exportBtns" style="display:none">
+    <a class="btn btn-sm btn-ghost" id="exportCsvBtn" href="#">Export CSV</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="meeting-page" id="meetingPage">
+  <div class="loading-screen" id="loadingScreen">
+    <div class="spinner lg"></div>
+    <p>Loading meeting data...</p>
+  </div>
+
+  <!-- Meeting Meta -->
+  <div class="meeting-meta-bar" id="meetingMetaBar" style="display:none">
+    <div class="meta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span id="meetingDate">—</span>
+    </div>
+    <div class="meta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span id="meetingSpeakers">—</span>
+    </div>
+    <div class="meta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+      <span id="meetingWords">—</span>
+    </div>
+    <div class="meta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      <span id="meetingProject">—</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="meetingTabs" style="display:none">
+    <button class="tab active" data-tab="extract" onclick="switchTab('extract',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Decisions & Actions
+    </button>
+    <button class="tab" data-tab="sentiment" onclick="switchTab('sentiment',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      Sentiment Analysis
+    </button>
+    <button class="tab" data-tab="chat" onclick="switchTab('chat',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      AI Chatbot
+    </button>
+    <button class="tab" data-tab="transcript" onclick="switchTab('transcript',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Transcript
+    </button>
+  </div>
+
+  <!-- Tab: Extraction -->
+  <div class="tab-panel active" id="tab-extract">
+    <div class="panel-actions">
+      <button class="btn btn-primary" id="extractBtn" onclick="runExtraction()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Extract with AI
+      </button>
+      <div id="extractStatus" class="extract-status"></div>
+    </div>
+
+    <div id="extractionContent" style="display:none">
+      <!-- Decisions -->
+      <div class="table-section">
+        <div class="table-section-header">
+          <div class="table-section-title">
+            <div class="section-dot indigo"></div>
+            Key Decisions
+            <span class="count-badge" id="decisionCount">0</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="decisionsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Decision</th>
+                <th>Context</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="decisionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Action Items -->
+      <div class="table-section">
+        <div class="table-section-header">
+          <div class="table-section-title">
+            <div class="section-dot cyan"></div>
+            Action Items
+            <span class="count-badge" id="actionCount">0</span>
+          </div>
+          <button class="btn btn-sm btn-ghost" onclick="exportCSV()" id="csvExportBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="actionsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Assignee</th>
+                <th>Task</th>
+                <th>Deadline</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody id="actionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Sentiment -->
+  <div class="tab-panel" id="tab-sentiment">
+    <div class="panel-actions">
+      <button class="btn btn-primary" id="sentimentBtn" onclick="runSentiment()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Analyse Sentiment
+      </button>
+      <div id="sentimentStatus" class="extract-status"></div>
+    </div>
+
+    <div id="sentimentContent" style="display:none">
+      <!-- Overall Score -->
+      <div class="sentiment-overview">
+        <div class="sentiment-score-card">
+          <div class="score-ring-wrap">
+            <canvas id="scoreRing" width="120" height="120"></canvas>
+            <div class="score-label-overlay">
+              <div class="score-value" id="scoreValue">—</div>
+              <div class="score-sublabel">Mood Score</div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-overall-label" id="overallLabel">—</div>
+            <div class="score-desc" id="overallDesc">Run sentiment analysis to see results</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="sentiment-section">
+        <div class="sentiment-section-title">Meeting Sentiment Timeline</div>
+        <div class="timeline-legend">
+          <span class="legend-item positive">● Positive</span>
+          <span class="legend-item enthusiastic">● Enthusiastic</span>
+          <span class="legend-item neutral">● Neutral</span>
+          <span class="legend-item uncertain">● Uncertain</span>
+          <span class="legend-item negative">● Negative</span>
+          <span class="legend-item conflict">● Conflict</span>
+        </div>
+        <div class="sentiment-timeline" id="sentimentTimeline"></div>
+        <div class="segment-viewer" id="segmentViewer" style="display:none">
+          <div class="segment-viewer-header">
+            <span class="segment-label" id="segmentLabel"></span>
+            <button onclick="document.getElementById('segmentViewer').style.display='none'">×</button>
+          </div>
+          <div class="segment-text" id="segmentText"></div>
+        </div>
+      </div>
+
+      <!-- Speaker Chart -->
+      <div class="sentiment-section">
+        <div class="sentiment-section-title">Per-Speaker Sentiment Breakdown</div>
+        <div class="speaker-chart-wrap">
+          <canvas id="speakerChart" height="200"></canvas>
+        </div>
+        <div class="speaker-breakdown-list" id="speakerBreakdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Chat -->
+  <div class="tab-panel" id="tab-chat">
+    <div class="chat-container">
+      <div class="chat-messages" id="meetingChatMessages">
+        <div class="chat-msg assistant">
+          <div class="msg-avatar">AI</div>
+          <div class="msg-bubble">
+            <p>I've read this meeting transcript. Ask me anything — about decisions made, action items, who said what, or why certain choices were made. I'll cite my sources.</p>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="meetingChatInput" class="chat-input" placeholder="Ask about this meeting..." onkeydown="if(event.key==='Enter')sendMeetingChat()"/>
+        <button class="chat-send-btn" onclick="sendMeetingChat()" id="chatSendBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Transcript -->
+  <div class="tab-panel" id="tab-transcript">
+    <div class="transcript-viewer" id="transcriptViewer"></div>
+  </div>
+</div>
+
+<!-- Segment Modal -->
+<div class="modal-overlay" id="segModal" style="display:none" onclick="this.style.display='none'">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="segModalLabel">Segment</div>
+      <button class="modal-close" onclick="document.getElementById('segModal').style.display='none'">×</button>
+    </div>
+    <div class="seg-modal-body" id="segModalBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const meetingId = "{{ meeting_id }}";
+let meetingData = null;
+let chatHistory = [];
+let speakerChartInstance = null;
+let ringChartInstance = null;
+
+async function loadMeeting() {
+  const res = await fetch(`/api/meetings/${meetingId}`);
+  if (!res.ok) { showToast('Meeting not found', 'error'); return; }
+  meetingData = await res.json();
+
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('meetingMetaBar').style.display = 'flex';
+  document.getElementById('meetingTabs').style.display = 'flex';
+  document.getElementById('exportBtns').style.display = 'flex';
+  document.getElementById('exportCsvBtn').href = `/api/meetings/${meetingId}/export/csv`;
+
+  document.getElementById('meetingPageTitle').textContent = meetingData.original_name;
+  document.getElementById('meetingDate').textContent = meetingData.date;
+  document.getElementById('meetingSpeakers').textContent = (meetingData.speakers||[]).join(', ') || 'Unknown';
+  document.getElementById('meetingWords').textContent = (meetingData.word_count||0).toLocaleString() + ' words';
+  document.getElementById('meetingProject').textContent = meetingData.project || 'Default Project';
+
+  // Restore extracted data if available
+  if (meetingData.extracted) renderExtraction(meetingData);
+  if (meetingData.sentiment_done) renderSentiment(meetingData.sentiment);
+
+  // Load transcript
+  renderTranscript(meetingData.text);
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ─── Extraction ────────────────────────────────────────────────────────────
+
+async function runExtraction() {
+  const btn = document.getElementById('extractBtn');
+  const status = document.getElementById('extractStatus');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Analysing...`;
+  status.textContent = 'Sending transcript to AI...';
+
+  try {
+    const res = await fetch(`/api/meetings/${meetingId}/extract`, { method: 'POST' });
+    const data = await res.json();
+    if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+    renderExtraction(data);
+    showToast('Extraction complete!', 'success');
+    status.textContent = '';
+  } catch(e) {
+    showToast('Failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Re-Extract`;
+  }
+}
+
+function renderExtraction(data) {
+  const decisions = data.decisions || [];
+  const actions = data.action_items || [];
+
+  document.getElementById('extractionContent').style.display = 'block';
+  document.getElementById('decisionCount').textContent = decisions.length;
+  document.getElementById('actionCount').textContent = actions.length;
+
+  document.getElementById('decisionsBody').innerHTML = decisions.map((d,i) => `
+    <tr>
+      <td class="row-num">${i+1}</td>
+      <td>${escHtml(d.decision)}</td>
+      <td class="text-muted">${escHtml(d.context||'')}</td>
+      <td><span class="conf-badge conf-${d.confidence}">${d.confidence||'medium'}</span></td>
+    </tr>`).join('') || '<tr><td colspan="4" class="empty-row">No decisions found</td></tr>';
+
+  document.getElementById('actionsBody').innerHTML = actions.map((a,i) => `
+    <tr>
+      <td class="row-num">${i+1}</td>
+      <td><span class="assignee-badge">${escHtml(a.assignee||'Team')}</span></td>
+      <td>${escHtml(a.task)}</td>
+      <td class="deadline-cell">${escHtml(a.deadline||'Not specified')}</td>
+      <td><span class="priority-badge p-${a.priority}">${a.priority||'medium'}</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty-row">No action items found</td></tr>';
+}
+
+function exportCSV() {
+  window.location.href = `/api/meetings/${meetingId}/export/csv`;
+}
+
+// ─── Sentiment ──────────────────────────────────────────────────────────────
+
+async function runSentiment() {
+  const btn = document.getElementById('sentimentBtn');
+  const status = document.getElementById('sentimentStatus');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Analysing...`;
+  status.textContent = 'Running sentiment analysis...';
+
+  try {
+    const res = await fetch(`/api/meetings/${meetingId}/sentiment`, { method: 'POST' });
+    const data = await res.json();
+    if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+    renderSentiment(data);
+    showToast('Sentiment analysis complete!', 'success');
+    status.textContent = '';
+  } catch(e) {
+    showToast('Failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Re-Analyse`;
+  }
+}
+
+const SENT_COLORS = {
+  positive: '#10b981', enthusiastic: '#06b6d4',
+  neutral: '#6b7280', uncertain: '#f59e0b',
+  negative: '#ef4444', conflict: '#dc2626', mixed: '#8b5cf6'
+};
+
+function renderSentiment(data) {
+  if (!data) return;
+  document.getElementById('sentimentContent').style.display = 'block';
+
+  const score = data.overall_score ?? 0.5;
+  const pct = Math.round(score * 100);
+  document.getElementById('scoreValue').textContent = pct + '%';
+  document.getElementById('overallLabel').textContent = (data.overall_label || 'neutral').toUpperCase();
+  document.getElementById('overallLabel').style.color = SENT_COLORS[data.overall_label] || '#6b7280';
+  document.getElementById('overallDesc').textContent =
+    score >= 0.7 ? 'This meeting had a positive, productive tone.' :
+    score >= 0.5 ? 'This meeting had a generally neutral tone with mixed moments.' :
+    score >= 0.3 ? 'Some tension or disagreement was detected in this meeting.' :
+                   'This meeting had significant conflict or negative sentiment.';
+
+  // Ring chart
+  if (ringChartInstance) ringChartInstance.destroy();
+  const ringCtx = document.getElementById('scoreRing').getContext('2d');
+  const color = score >= 0.6 ? '#10b981' : score >= 0.4 ? '#f59e0b' : '#ef4444';
+  ringChartInstance = new Chart(ringCtx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{ data: [pct, 100-pct], backgroundColor: [color, 'rgba(255,255,255,0.05)'], borderWidth: 0 }]
+    },
+    options: { cutout: '78%', plugins: { legend: { display: false } }, animation: { animateRotate: true } }
+  });
+
+  // Timeline
+  const timeline = document.getElementById('sentimentTimeline');
+  const segments = data.segments || [];
+  if (segments.length) {
+    timeline.innerHTML = segments.map((s, i) => {
+      const col = SENT_COLORS[s.label] || '#6b7280';
+      return `<div class="timeline-block" style="background:${col}" title="${s.label}: ${s.summary||''}"
+                   onclick="showSegment(${i}, '${escHtml(s.label)}', ${JSON.stringify(s.full_text||s.summary||'').replace(/'/g,"\\'")})"
+                   data-label="${s.label}">
+                <span class="timeline-tooltip">${s.label}</span>
+              </div>`;
+    }).join('');
+  } else {
+    timeline.innerHTML = '<div class="no-timeline">No segment data available</div>';
+  }
+
+  // Speaker chart
+  const speakers = data.speaker_sentiment || [];
+  if (speakers.length && speakerChartInstance) speakerChartInstance.destroy();
+  if (speakers.length) {
+    const chartCtx = document.getElementById('speakerChart').getContext('2d');
+    speakerChartInstance = new Chart(chartCtx, {
+      type: 'bar',
+      data: {
+        labels: speakers.map(s => s.speaker),
+        datasets: [
+          { label: 'Positive', data: speakers.map(s => Math.round((s.positive||0)*100)), backgroundColor: '#10b981' },
+          { label: 'Neutral',  data: speakers.map(s => Math.round((s.neutral||0)*100)),  backgroundColor: '#6b7280' },
+          { label: 'Negative', data: speakers.map(s => Math.round((s.negative||0)*100)), backgroundColor: '#ef4444' },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top', labels: { color: '#94a3b8', font: { family: 'Inter' } } }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { stacked: true, max: 100, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+
+    // Speaker breakdown list
+    document.getElementById('speakerBreakdown').innerHTML = speakers.map(s => `
+      <div class="speaker-row">
+        <div class="speaker-avatar">${s.speaker[0]?.toUpperCase()||'?'}</div>
+        <div class="speaker-info">
+          <div class="speaker-name">${escHtml(s.speaker)}</div>
+          <div class="speaker-dominant" style="color:${SENT_COLORS[s.dominant]}">Overall ${s.dominant}</div>
+        </div>
+        <div class="speaker-bars">
+          <div class="mini-bar-row"><span>Pos</span><div class="mini-bar positive" style="width:${Math.round((s.positive||0)*100)}%"></div><span>${Math.round((s.positive||0)*100)}%</span></div>
+          <div class="mini-bar-row"><span>Neu</span><div class="mini-bar neutral" style="width:${Math.round((s.neutral||0)*100)}%"></div><span>${Math.round((s.neutral||0)*100)}%</span></div>
+          <div class="mini-bar-row"><span>Neg</span><div class="mini-bar negative" style="width:${Math.round((s.negative||0)*100)}%"></div><span>${Math.round((s.negative||0)*100)}%</span></div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function showSegment(idx, label, text) {
+  document.getElementById('segModalLabel').innerHTML = `<span style="color:${SENT_COLORS[label]||'#fff'}">● ${label.toUpperCase()}</span> — Segment ${idx+1}`;
+  document.getElementById('segModalBody').textContent = text || 'No text available.';
+  document.getElementById('segModal').style.display = 'flex';
+}
+
+// ─── Chat ───────────────────────────────────────────────────────────────────
+
+async function sendMeetingChat() {
+  const input = document.getElementById('meetingChatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  appendChatMsg('meetingChatMessages', 'user', msg);
+  const typing = appendTyping('meetingChatMessages');
+
+  chatHistory.push({ role: 'user', content: msg });
+
+  try {
+    const res = await fetch(`/api/meetings/${meetingId}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, history: chatHistory })
+    });
+    const data = await res.json();
+    typing.remove();
+
+    if (data.error) {
+      appendChatMsg('meetingChatMessages', 'assistant', '⚠️ ' + data.error);
+    } else {
+      chatHistory.push({ role: 'assistant', content: data.response });
+      appendChatMsg('meetingChatMessages', 'assistant', data.response,
+        `Source: ${data.meeting_name} (${data.meeting_date})`);
+    }
+  } catch(e) {
+    typing.remove();
+    appendChatMsg('meetingChatMessages', 'assistant', '⚠️ Request failed: ' + e.message);
+  }
+}
+
+// ─── Transcript ──────────────────────────────────────────────────────────────
+
+function renderTranscript(text) {
+  if (!text) return;
+  const lines = text.split('\n');
+  const html = lines.map(line => {
+    const speakerMatch = line.match(/^([A-Z][^:]{1,40}):\s*(.*)/);
+    if (speakerMatch) {
+      return `<div class="transcript-line">
+        <span class="transcript-speaker">${escHtml(speakerMatch[1])}</span>
+        <span class="transcript-text">${escHtml(speakerMatch[2])}</span>
+      </div>`;
+    }
+    return line.trim() ? `<div class="transcript-line"><span class="transcript-text">${escHtml(line)}</span></div>` : '<br/>';
+  }).join('');
+  document.getElementById('transcriptViewer').innerHTML = html;
+}
+
+loadMeeting();
+</script>
+{% endblock %}

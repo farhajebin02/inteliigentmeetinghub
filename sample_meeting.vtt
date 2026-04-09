@@ -1,0 +1,79 @@
+WEBVTT
+Kind: captions
+Language: en
+
+NOTE Meeting: Q2 Product Planning
+Date: 2024-06-15
+Attendees: Sarah (PM), Alex (Dev Lead), Jordan (Design), Marcus (Finance)
+
+00:00:05.000 --> 00:00:30.000
+Sarah: Good morning everyone. Let's get started on the Q2 planning session. Today we need to decide on the API launch timeline, finalize the design system rollout, and review the budget proposals from Marcus.
+
+00:00:31.000 --> 00:01:10.000
+Alex: I want to flag upfront that the API team has identified a critical dependency on the authentication service. We can't safely launch the public API until that's resolved. My estimate is we need at least 3 more weeks for proper testing.
+
+00:01:11.000 --> 00:01:45.000
+Jordan: That's frustrating to hear. The marketing team has already planned promotional materials around the original May 1st launch date. Delaying this is going to create confusion with our external partners.
+
+00:01:46.000 --> 00:02:15.000
+Sarah: I understand the concern Jordan, but shipping a broken authentication layer is not an option. Alex, can your team work in parallel on the remaining features while the auth issue is resolved?
+
+00:02:16.000 --> 00:02:50.000
+Alex: Yes, we can do that. I'll need to assign David and the new hire Lisa to focus exclusively on the auth service fix. The rest of the team can continue with the endpoint documentation and rate limiting features.
+
+00:02:51.000 --> 00:03:20.000
+Marcus: On the budget side, the additional 3-week delay means approximately $45,000 in additional engineering costs based on our current burn rate. I need approval to release those funds from the contingency reserve.
+
+00:03:21.000 --> 00:03:55.000
+Sarah: Let's approve that. Marcus, can you send the formal request to the CFO by end of day tomorrow? Jordan, please coordinate with marketing to update the launch communications. The new target date will be May 22nd.
+
+00:03:56.000 --> 00:04:30.000
+Jordan: Understood. I'll draft updated messaging and have it ready for your review by Thursday. I do want to put on record that I think we should invest in better engineering estimates in the future to avoid these last-minute changes.
+
+00:04:31.000 --> 00:05:10.000
+Alex: That's a fair point Jordan. I'll set up a bi-weekly architecture review with the full team starting next month. It'll help surface these blockers earlier. I'll send calendar invites by Friday.
+
+00:05:11.000 --> 00:05:50.000
+Sarah: Great. Let's move to the design system. Jordan, where are we on the component library migration?
+
+00:05:51.000 --> 00:06:30.000
+Jordan: We've completed 68% of the component migration. The remaining blockers are the data table components and the chart library integration. I need Alex's team to finalize the API response format so we can complete the chart components.
+
+00:06:31.000 --> 00:07:05.000
+Alex: I can have the finalized API response specs to you by next Monday. Let's set that as a hard commitment.
+
+00:07:06.000 --> 00:07:45.000
+Sarah: Perfect. Jordan, once you have the specs, what's your timeline to complete the remaining 32%?
+
+00:07:46.000 --> 00:08:20.000
+Jordan: Two weeks from when I receive the specs. So if Alex delivers Monday, we should be done by June 3rd.
+
+00:08:21.000 --> 00:08:55.000
+Sarah: Good. Let's make June 3rd the design system completion milestone. Marcus, are there any other budget concerns we should address today?
+
+00:08:56.000 --> 00:09:30.000
+Marcus: Yes. The cloud infrastructure costs for Q2 are tracking 18% over budget due to the increased testing workload and the new staging environments. I recommend we implement auto-scaling policies to bring this under control. I've prepared a proposal document that I'll share after this meeting.
+
+00:09:31.000 --> 00:10:00.000
+Sarah: Please send that to everyone today. Alex, I'll need you to review the technical feasibility of the auto-scaling proposal and get back to Marcus within 3 business days.
+
+00:10:01.000 --> 00:10:30.000
+Alex: Will do. I have concerns about auto-scaling interacting with our current database connection pooling setup, but I'll review Marcus's proposal with those considerations in mind.
+
+00:10:31.000 --> 00:11:00.000
+Sarah: Excellent. Let me summarize what we've decided today. The API launch is delayed to May 22nd. David and Lisa will focus on the authentication fix. Marcus will submit the contingency fund request by tomorrow. Jordan will update the marketing communications by Thursday. Alex will deliver the API specs to Jordan by Monday. And we're targeting June 3rd for design system completion.
+
+00:11:01.000 --> 00:11:30.000
+Marcus: One final item - should we schedule a check-in before the May 22nd launch to make sure everything is on track?
+
+00:11:31.000 --> 00:12:00.000
+Sarah: Good call. Let's schedule a go/no-go meeting for May 19th. Alex and Jordan, please prepare status reports for that session. I'll send a calendar invite today.
+
+00:12:01.000 --> 00:12:20.000
+Alex: Sounds good to me.
+
+00:12:21.000 --> 00:12:35.000
+Jordan: Agreed. Thanks everyone.
+
+00:12:36.000 --> 00:12:50.000
+Sarah: Great meeting everyone. Let's make it happen.

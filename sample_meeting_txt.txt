@@ -1,0 +1,59 @@
+Meeting: Marketing Strategy Review - Q3 Campaign Planning
+Date: 2024-07-10
+Attendees: Priya (Marketing Head), Daniel (Content Lead), Rachel (Analytics), Tom (Sales Lead)
+
+Priya: Good morning everyone. Today we need to finalize the Q3 marketing campaign strategy, review the performance data from Q2, and decide on the budget allocation for the next quarter.
+
+Daniel: Before we dive in, I want to flag that the Q2 blog content underperformed by about 30% compared to our targets. We were getting traffic but the conversion rate on the landing pages was very low.
+
+Rachel: I looked into that. The data shows users were dropping off within the first 10 seconds on the product landing pages. The bounce rate was 78% which is way above our 45% target. I think the messaging is not matching what people expect when they click the ads.
+
+Priya: That's a significant problem. Daniel, do we have a plan to fix the landing page copy before we push Q3 traffic to them?
+
+Daniel: Yes, I've already drafted new copy for three of the five landing pages. I need Rachel to share the heatmap data and session recordings so I can understand where exactly people are dropping off. Can you send those over by end of day Thursday?
+
+Rachel: Absolutely. I'll compile the full heatmap report and session recordings and send them to you by Thursday afternoon.
+
+Priya: Good. Let's decide right now that we will not launch the Q3 paid campaigns until all five landing pages have been reviewed and approved. That's a firm decision. Tom, what is the sales team seeing on their end?
+
+Tom: Honestly the leads coming in from marketing are not well qualified. Out of every 100 leads we receive, maybe 15 are actually worth pursuing. The rest either don't have the budget or they're completely the wrong industry vertical for us.
+
+Priya: That's a really concerning ratio. Rachel, can you look at our targeting settings in Google Ads and LinkedIn? I think we may be casting too wide a net.
+
+Rachel: I've suspected that too. I'll do a full audit of the targeting parameters this week. I think we should narrow the LinkedIn targeting to companies with 200 to 1000 employees and filter by specific job titles like VP of Operations and Director of Technology.
+
+Tom: That would make a huge difference. The deals we actually close are almost always with companies in that size range.
+
+Priya: Okay let's make that change. Rachel, I want the full targeting audit done and changes proposed before our next meeting. Can you have that ready by next Wednesday?
+
+Rachel: Yes, I'll have the complete audit with recommendations ready by Wednesday morning.
+
+Daniel: On the content side, I want to propose we shift 40% of our content budget from blog posts to video content. Short-form videos of 60 to 90 seconds are getting significantly more organic reach on LinkedIn right now.
+
+Priya: I like the direction but I want to see data supporting that before we commit. Daniel, can you put together a brief with the engagement benchmarks comparing blog versus video performance for B2B companies in our space?
+
+Daniel: Sure, I'll pull that data from our industry reports and have a brief ready by Friday.
+
+Priya: Good. We will make the final call on the budget reallocation in the next meeting once we see the brief. Now let's talk about the Q3 budget overall. We have $180,000 allocated. Tom, the sales team has requested an additional $20,000 for a trade show in September. Is that the right call?
+
+Tom: Yes. The SaaS Connect conference in September has been our single best source of enterprise leads for three years running. Last year we spent $18,000 and generated 6 enterprise deals worth a combined $340,000. The ROI is clear.
+
+Priya: That ROI justifies it. I'll approve the $20,000 for SaaS Connect. Tom, please send me the formal event details and cost breakdown by end of this week so I can get it processed through finance before the deadline.
+
+Tom: Will do. I'll send you a complete cost breakdown by Friday.
+
+Priya: Great. Let me summarize the key decisions and actions. We will not launch Q3 paid campaigns until all landing pages are reviewed and approved. Rachel will send Daniel the heatmap data and session recordings by Thursday. Rachel will do a full targeting audit with recommendations by Wednesday. Daniel will prepare a video versus blog performance brief by Friday. Tom will send the SaaS Connect cost breakdown by Friday so I can get the $20,000 approved through finance. And we will revisit the content budget reallocation decision in the next meeting once we see the data.
+
+Daniel: Sounds good. One more thing - should we set a specific date for the landing page review? I want to make sure we have a deadline so it doesn't drag on.
+
+Priya: Good point. Let's set July 19th as the deadline for all landing pages to be reviewed and approved. Daniel, you'll need to have the revised copy to me by July 17th so I have two days to review.
+
+Daniel: July 17th works for me. I'll prioritize getting Rachel's data first and then finalize the copy.
+
+Rachel: And I'll make sure my data gets to Daniel by Thursday to give him enough time.
+
+Priya: Perfect. Thanks everyone, great meeting. Let's make Q3 our best quarter yet.
+
+Tom: Agreed. Looking forward to the data from Rachel's audit.
+
+Daniel: Thanks all, speak soon.

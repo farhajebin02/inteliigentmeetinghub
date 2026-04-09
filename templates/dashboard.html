@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MeetIQ{% endblock %}
+{% block topbar_title %}
+  <span>Dashboard</span>
+{% endblock %}
+{% block topbar_actions %}
+  <a href="/upload" class="btn btn-primary btn-sm">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Upload Transcript
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <!-- Hero Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card">
+      <div class="stat-icon indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value" id="statMeetings">0</div>
+        <div class="stat-label">Total Meetings</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon cyan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value" id="statActions">0</div>
+        <div class="stat-label">Action Items</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon emerald"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value" id="statSentiment">—</div>
+        <div class="stat-label">Avg Sentiment</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value" id="statSpeakers">0</div>
+        <div class="stat-label">Unique Speakers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Chat Banner -->
+  <div class="global-chat-banner" id="globalChatBanner" style="display:none">
+    <div class="gcb-left">
+      <div class="gcb-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
+      <div>
+        <div class="gcb-title">Ask anything across all meetings</div>
+        <div class="gcb-sub">Query all your transcripts at once with AI</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openGlobalChat()">Open Global Chat</button>
+  </div>
+
+  <!-- Meetings Grid -->
+  <div class="section-header">
+    <h2 class="section-title">Recent Meetings</h2>
+    <div class="section-actions">
+      <input type="text" class="search-input" id="meetingSearch" placeholder="Search meetings..." oninput="filterMeetings(this.value)"/>
+    </div>
+  </div>
+
+  <div class="meetings-grid" id="meetingsGrid">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h3>No meetings yet</h3>
+      <p>Upload your first meeting transcript to get started</p>
+      <a href="/upload" class="btn btn-primary">Upload Transcript</a>
+    </div>
+  </div>
+</div>
+
+<!-- Global Chat Modal -->
+<div class="modal-overlay" id="globalChatModal" style="display:none" onclick="closeGlobalChat(event)">
+  <div class="modal-box chat-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Global Chat — All Meetings
+      </div>
+      <button class="modal-close" onclick="closeGlobalChat()">×</button>
+    </div>
+    <div class="chat-messages" id="globalChatMessages">
+      <div class="chat-msg assistant">
+        <div class="msg-avatar">AI</div>
+        <div class="msg-bubble">
+          <p>Hello! I have access to all your uploaded meeting transcripts. Ask me anything — I'll search across all your meetings and cite my sources.</p>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="globalChatInput" class="chat-input" placeholder="Ask about any meeting..." onkeydown="if(event.key==='Enter')sendGlobalChat()"/>
+      <button class="chat-send-btn" onclick="sendGlobalChat()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allMeetings = {};
+let globalChatHistory = [];
+
+async function loadDashboard() {
+  const res = await fetch('/api/meetings');
+  allMeetings = await res.json();
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const meetings = Object.values(allMeetings);
+  const grid = document.getElementById('meetingsGrid');
+  const empty = document.getElementById('emptyState');
+
+  // Stats
+  document.getElementById('statMeetings').textContent = meetings.length;
+  const totalActions = meetings.reduce((s, m) => s + (m.action_items?.length || 0), 0);
+  document.getElementById('statActions').textContent = totalActions;
+
+  const sentimentMeetings = meetings.filter(m => m.sentiment?.overall_score !== undefined);
+  if (sentimentMeetings.length) {
+    const avg = sentimentMeetings.reduce((s, m) => s + m.sentiment.overall_score, 0) / sentimentMeetings.length;
+    const pct = Math.round(avg * 100);
+    document.getElementById('statSentiment').textContent = pct + '%';
+  }
+
+  const allSpeakers = new Set();
+  meetings.forEach(m => (m.speakers || []).forEach(s => allSpeakers.add(s)));
+  document.getElementById('statSpeakers').textContent = allSpeakers.size;
+
+  if (meetings.length === 0) {
+    empty.style.display = 'flex';
+    return;
+  }
+  empty.style.display = 'none';
+  document.getElementById('globalChatBanner').style.display = 'flex';
+
+  // Group by project
+  const projects = {};
+  meetings.forEach(m => {
+    const p = m.project || 'Default Project';
+    if (!projects[p]) projects[p] = [];
+    projects[p].push(m);
+  });
+
+  let html = '';
+  for (const [proj, mList] of Object.entries(projects)) {
+    html += `<div class="project-group">
+      <div class="project-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+        ${escHtml(proj)}
+        <span class="project-count">${mList.length}</span>
+      </div>
+      <div class="cards-row">`;
+    mList.sort((a,b) => b.uploaded_at?.localeCompare(a.uploaded_at)).forEach(m => {
+      const sentimentClass = getSentimentClass(m.sentiment?.overall_label);
+      const sentimentLabel = m.sentiment?.overall_label || '—';
+      const sentimentScore = m.sentiment?.overall_score !== undefined ? Math.round(m.sentiment.overall_score * 100) + '%' : '—';
+      html += `
+        <div class="meeting-card" onclick="location.href='/meeting/${m.id}'" data-name="${escHtml(m.original_name.toLowerCase())}">
+          <div class="meeting-card-header">
+            <div class="file-type-badge">${m.original_name.split('.').pop().toUpperCase()}</div>
+            <button class="card-delete-btn" onclick="deleteMeeting(event,'${m.id}')" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+          <div class="meeting-card-title">${escHtml(m.original_name)}</div>
+          <div class="meeting-card-date">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${m.date}
+          </div>
+          <div class="meeting-card-meta">
+            <span class="meta-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              ${(m.speakers || []).length} speakers
+            </span>
+            <span class="meta-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              ${(m.word_count || 0).toLocaleString()} words
+            </span>
+          </div>
+          <div class="meeting-card-footer">
+            <div class="action-badge">${m.action_items?.length || 0} actions</div>
+            <div class="decision-badge">${m.decisions?.length || 0} decisions</div>
+            ${m.sentiment_done ? `<div class="sentiment-pill ${sentimentClass}">${sentimentLabel}</div>` : ''}
+          </div>
+        </div>`;
+    });
+    html += `</div></div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function getSentimentClass(label) {
+  if (!label) return '';
+  if (label === 'positive') return 'sent-positive';
+  if (label === 'negative') return 'sent-negative';
+  if (label === 'neutral') return 'sent-neutral';
+  return 'sent-mixed';
+}
+
+function filterMeetings(q) {
+  document.querySelectorAll('.meeting-card').forEach(card => {
+    const name = card.dataset.name || '';
+    card.style.display = name.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+async function deleteMeeting(e, id) {
+  e.stopPropagation();
+  if (!confirm('Delete this meeting?')) return;
+  await fetch(`/api/meetings/${id}`, { method: 'DELETE' });
+  await loadDashboard();
+  showToast('Meeting deleted', 'info');
+}
+
+function openGlobalChat() {
+  document.getElementById('globalChatModal').style.display = 'flex';
+}
+function closeGlobalChat(e) {
+  if (!e || e.target === document.getElementById('globalChatModal')) {
+    document.getElementById('globalChatModal').style.display = 'none';
+  }
+}
+
+async function sendGlobalChat() {
+  const input = document.getElementById('globalChatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  appendChatMsg('globalChatMessages', 'user', msg);
+  const typing = appendTyping('globalChatMessages');
+  globalChatHistory.push({ role: 'user', content: msg });
+
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: msg, history: globalChatHistory })
+  });
+  typing.remove();
+
+  const data = await res.json();
+  if (data.error) {
+    appendChatMsg('globalChatMessages', 'assistant', '⚠️ ' + data.error);
+  } else {
+    globalChatHistory.push({ role: 'assistant', content: data.response });
+    appendChatMsg('globalChatMessages', 'assistant', data.response,
+      `Searched ${data.meetings_searched} meeting(s)`);
+  }
+}
+
+loadDashboard();
+</script>
+{% endblock %}
