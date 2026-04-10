@@ -198,6 +198,12 @@ Two sample files are included to test all features immediately:
 
 ---
 
+## 🔮 Future Enhancements
+
+- **LiveKit Integration:** Add real-time audio/video meeting support via LiveKit, enabling live transcription and live extraction of action items/decisions directly as the meeting occurs.
+
+---
+
 ## 📄 License
 
 MIT License — free to use, modify, and distribute.
